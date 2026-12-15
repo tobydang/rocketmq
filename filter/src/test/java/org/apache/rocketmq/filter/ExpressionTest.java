@@ -900,6 +900,28 @@ public class ExpressionTest {
         eval(expression, context, Boolean.FALSE);
     }
 
+    @Test
+    public void testEvaluate_equalWithMissingProperties() throws Exception {
+        EvaluationContext context = genContext(
+            KeyValue.c("region", "east")
+        );
+
+        Expression regionNotEqualBackup = genExp("region <> backup");
+        Expression backupNotEqualRegion = genExp("backup <> region");
+        Expression backupEqualOther = genExp("backup = other");
+
+        assertThat(regionNotEqualBackup.evaluate(context)).isNull();
+        assertThat(regionNotEqualBackup.matches(context)).isFalse();
+        assertThat(backupNotEqualRegion.evaluate(context)).isNull();
+        assertThat(backupNotEqualRegion.matches(context)).isFalse();
+        assertThat(backupEqualOther.evaluate(context)).isNull();
+        assertThat(backupEqualOther.matches(context)).isFalse();
+
+        eval(genExp("backup is null"), context, Boolean.TRUE);
+        eval(genExp("region is not null"), context, Boolean.TRUE);
+        eval(genExp("region = 'east'"), context, Boolean.TRUE);
+    }
+
     protected void eval(Expression expression, EvaluationContext context, Boolean result) throws Exception {
         Object ret = expression.evaluate(context);
         if (ret == null || !(ret instanceof Boolean)) {
