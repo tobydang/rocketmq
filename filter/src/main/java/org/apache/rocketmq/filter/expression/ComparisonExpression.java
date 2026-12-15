@@ -368,12 +368,14 @@ public abstract class ComparisonExpression extends BinaryExpression implements B
                 Object lv = left.evaluate(context);
                 Object rv = right.evaluate(context);
 
-                // If one of the values is null
-                if (lv == null ^ rv == null) {
-                    if (lv == null) {
-                        return null;
-                    }
-                    return Boolean.FALSE;
+                // IS NULL is represented by comparing against the NULL sentinel.
+                if (right == BooleanConstantExpression.NULL) {
+                    return lv == null ? Boolean.TRUE : Boolean.FALSE;
+                }
+
+                // SQL comparisons involving NULL evaluate to UNKNOWN.
+                if (lv == null || rv == null) {
+                    return null;
                 }
                 if (lv == rv || lv.equals(rv)) {
                     return Boolean.TRUE;
